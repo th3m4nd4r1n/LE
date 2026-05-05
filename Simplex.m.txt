@@ -1,0 +1,42 @@
+clc; 
+clear;
+
+C = [1 2 3 0 0];
+A = [1 2 0 1 0; 3 0 4 0 1];
+b = [20; 30];
+
+[m,n] = size(A);
+bv = n-m+1:n;
+T = [A b];
+
+while 1
+    ZjCj = C(bv)*T(:,1:n) - C;
+    if all(ZjCj >= 0), break; end
+
+    [~,ev] = min(ZjCj);
+    col = T(:,ev);
+
+    if all(col <= 0), disp('Unbounded'); break; end
+
+    ratio = T(:,end)./col; 
+    ratio(col<=0) = inf;
+
+    [~,lv] = min(ratio);
+    bv(lv) = ev;
+
+    pivot = T(lv,ev);
+    T(lv,:) = T(lv,:)/pivot;
+
+    for i=1:m
+        if i~=lv
+            T(i,:) = T(i,:) - T(i,ev)*T(lv,:);
+        end
+    end
+end
+
+X = zeros(1,n);
+X(bv) = T(:,end);
+Z = C*X';
+
+disp(X)
+disp(Z)

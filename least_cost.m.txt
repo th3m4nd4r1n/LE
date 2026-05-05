@@ -1,0 +1,46 @@
+clc; clear;
+
+C = [11 13 17 14;
+     16 18 14 10;
+     21 24 13 10];
+
+S = [10 5 9];
+D = [8 7 15 4];
+
+[m,n] = size(C);
+
+% --- Balance the problem ---
+if sum(S) < sum(D)
+    C(end+1,:) = 0; 
+    S(end+1) = sum(D) - sum(S);
+elseif sum(S) > sum(D)
+    C(:,end+1) = 0;
+    D(end+1) = sum(S) - sum(D);
+end
+
+[m,n] = size(C);
+X = zeros(m,n);
+origC = C;
+
+% --- Least Cost Allocation ---
+while any(S) && any(D)
+    [~,k] = min(C(:));
+    [i,j] = ind2sub(size(C),k);
+
+    x = min(S(i),D(j));
+    X(i,j) = x;
+
+    S(i) = S(i) - x;
+    D(j) = D(j) - x;
+
+    C(i,j) = inf;
+end
+
+% --- Total Cost ---
+total = sum(sum(X .* origC));
+
+disp('Allocation:')
+disp(X)
+
+disp('Total Cost:')
+disp(total)
